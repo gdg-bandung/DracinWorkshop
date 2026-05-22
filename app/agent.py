@@ -54,113 +54,113 @@ if os.getenv("INTEGRATION_TEST") == "TRUE" or os.getenv("MOCK_LLM") == "TRUE":
         agent_name = getattr(self, "name", "") or ""
 
         if "5 variasi" in system_instruction or "ideation_agent" in agent_name:
-            mock_text = """1. **Judul**: Sopir Ojek Online yang Ternyata Pewaris Tahta
-   **Premis**: Seorang CEO menyamar menjadi sopir ojol untuk mencari cinta sejati dan bertemu wanita sederhana.
-   **Penyamaran**: Sopir Ojol
-   **Konflik / hambatan**: Ibu si wanita menolak hubungan karena menganggap si pria miskin.
-   **Cara identitas terbongkar**: Panggilan telepon dari direksi saat kencan.
-   **Hook 3 detik**: "Kamu pikir cinta bisa buat kita makan?"
+            mock_text = """1. **Judul**: Tukang Cuanki Komplek yang Ternyata CEO
+   **Premis**: Seorang CEO menyamar menjadi tukang cuanki keliling di sebuah komplek perumahan untuk mencari cinta sejati yang mencintainya apa adanya.
+   **Penyamaran**: Tukang Cuanki Keliling
+   **Konflik / hambatan**: Tetangga-tetangga meremehkan si pria karena hanya tukang cuanki, ibu si wanita menolak hubungan.
+   **Cara identitas terbongkar**: Sopir pribadi mewah menjemput si pria dengan memanggil namanya secara hormat di depan si wanita.
+   **Hook 3 detik**: "Cuanki seribu, tapi cintaku tak terhingga!"
 
-2. **Judul**: Montir Bengkel Ganteng Sang Miliarder
-   **Premis**: Pewaris konglomerat menyamar sebagai montir magang di bengkel kecil.
-   **Penyamaran**: Montir Magang
-   **Konflik / hambatan**: Bengkel akan digusur oleh developer arogan.
-   **Cara identitas terbongkar**: Si pria menyelamatkan wanita dari developer arogan yang ternyata anak buahnya.
-   **Hook 3 detik**: "Jangan sentuh bengkel ini atau kamu saya pecat!"
+2. **Judul**: Cuanki dan Cinta di Ujung Komplek
+   **Premis**: CEO konglomerat menyamar jual cuanki di komplek demi merasakan hidup sederhana dan menemukan cinta tulus.
+   **Penyamaran**: Penjual Cuanki Gerobak
+   **Konflik / hambatan**: Preman komplek mengancam merusak gerobak cuankinya dan mengusirnya.
+   **Cara identitas terbongkar**: Kakak si wanita melihat wajah si pria di sampul majalah Forbes Indonesia.
+   **Hook 3 detik**: "Gerobak ini mungkin kecil, tapi hatiku besar untukmu!"
 
-3. **Judul**: Satpam Kantor yang Romantis
-   **Premis**: CEO menyamar jadi satpam lobby di perusahaannya sendiri.
-   **Penyamaran**: Satpam Lobby
-   **Konflik / hambatan**: Rekan kerja wanita meremehkannya.
-   **Cara identitas terbongkar**: Sopir pribadi mewah menjemput si pria dengan hormat di depan si wanita.
-   **Hook 3 detik**: "Satpam biasa tidak punya hak mencintaimu."
+3. **Judul**: Cuanki Rasa Cinta Miliarder
+   **Premis**: Pewaris konglomerat berpura-pura jadi tukang cuanki baru di komplek setelah jenuh dengan kehidupan mewah.
+   **Penyamaran**: Tukang Cuanki Baru
+   **Konflik / hambatan**: Mantan tunangan kaya si CEO datang ke komplek dan mempermalukan si wanita.
+   **Cara identitas terbongkar**: Mantan tunangan kaya merusak kencan mereka dan menyebut nama asli si CEO.
+   **Hook 3 detik**: "Kamu tidak pantas dengan tukang cuanki seperti dia!"
 
-4. **Judul**: Kurir Paket Pembawa Cinta
-   **Premis**: CEO menyamar sebagai kurir paket untuk mengamati operasional lapangan.
-   **Penyamaran**: Kurir Paket
-   **Konflik / hambatan**: Mantan pacar wanita kembali untuk menghina mereka.
-   **Cara identitas terbongkar**: Wawancara TV langsung menyiarkan wajah si pria sebagai CEO.
-   **Hook 3 detik**: "Paket untuk hati Anda sudah tiba."
+4. **Judul**: Gerobak Cuanki Sang Konglomerat
+   **Premis**: CEO menyamar jual cuanki di komplek pinggiran Jakarta untuk mencari wanita yang tulus.
+   **Penyamaran**: Pedagang Cuanki
+   **Konflik / hambatan**: Komplek akan digusur oleh developer yang ternyata anak buah si CEO sendiri.
+   **Cara identitas terbongkar**: Si pria menyelamatkan komplek dari gusuran developer yang ternyata anak buahnya.
+   **Hook 3 detik**: "Jangan sentuh komplek ini atau kamu saya pecat!"
 
-5. **Judul**: Pelayan Warung Makan Rahasia
-   **Premis**: CEO menyamar sebagai pelayan di warung makan pinggir jalan milik keluarganya sendiri.
-   **Penyamaran**: Pelayan Warung
-   **Konflik / hambatan**: Mantan tunangan kaya si CEO tiba-tiba merusak kencan mereka.
-   **Cara identitas terbongkar**: Mantan tunangan kaya merusak kencan mereka di warung makan.
-   **Hook 3 detik**: "Pergi dari sini, dia milikku!"
+5. **Judul**: Cuanki Cinta Sejati
+   **Premis**: CEO menyamar sebagai tukang cuanki untuk menemukan wanita yang mencintainya bukan karena hartanya.
+   **Penyamaran**: Tukang Cuanki Komplek
+   **Konflik / hambatan**: Si wanita sakit keras dan butuh biaya pengobatan, si pria bingung harus membongkar identitas atau tidak.
+   **Cara identitas terbongkar**: Wawancara TV langsung menyiarkan wajah si pria sebagai CEO saat mereka sedang menonton bersama.
+   **Hook 3 detik**: "Aku rela jual cuanki seumur hidup asal bersamamu."
 """
         elif "video-critic" in system_instruction or "critic_agent" in agent_name:
             mock_text = """| Ide | Judul | Kilig / Emotional Pull | Hook Strength | Reveal Payoff | Total |
 |---|---|---|---|---|---|
-| Ide 1 | Sopir Ojek Online yang Ternyata Pewaris Tahta | 8 | 9 | 8 | 25 |
-| Ide 2 | Montir Bengkel Ganteng Sang Miliarder | 9 | 8 | 9 | 26 |
-| Ide 3 | Satpam Kantor yang Romantis | 7 | 8 | 7 | 22 |
-| Ide 4 | Kurir Paket Pembawa Cinta | 8 | 7 | 8 | 23 |
-| Ide 5 | Pelayan Warung Makan Rahasia | 7 | 7 | 7 | 21 |
+| Ide 1 | Tukang Cuanki Komplek yang Ternyata CEO | 8 | 9 | 8 | 25 |
+| Ide 2 | Cuanki dan Cinta di Ujung Komplek | 7 | 8 | 8 | 23 |
+| Ide 3 | Cuanki Rasa Cinta Miliarder | 8 | 7 | 8 | 23 |
+| Ide 4 | Gerobak Cuanki Sang Konglomerat | 9 | 9 | 9 | 27 |
+| Ide 5 | Cuanki Cinta Sejati | 9 | 8 | 7 | 24 |
 
-Pemenang: Ide 2
+Pemenang: Ide 4
 
-**Judul**: Montir Bengkel Ganteng Sang Miliarder
-**Premis**: Pewaris konglomerat menyamar sebagai montir magang di bengkel kecil.
-**Penyamaran**: Montir Magang
-**Konflik / hambatan**: Bengkel akan digusur oleh developer arogan.
-**Cara identitas terbongkar**: Si pria menyelamatkan wanita dari developer arogan yang ternyata anak buahnya.
-**Hook 3 detik**: "Jangan sentuh bengkel ini atau kamu saya pecat!"
-**Alasan menang**: Ide 2 memiliki nilai total tertinggi (26) dengan keseimbangan yang sangat baik antara Kilig, Hook Strength, dan Reveal Payoff yang sangat memuaskan secara dramatis.
+**Judul**: Gerobak Cuanki Sang Konglomerat
+**Premis**: CEO menyamar jual cuanki di komplek pinggiran Jakarta untuk mencari wanita yang tulus.
+**Penyamaran**: Pedagang Cuanki
+**Konflik / hambatan**: Komplek akan digusur oleh developer yang ternyata anak buah si CEO sendiri.
+**Cara identitas terbongkar**: Si pria menyelamatkan komplek dari gusuran developer yang ternyata anak buahnya.
+**Hook 3 detik**: "Jangan sentuh komplek ini atau kamu saya pecat!"
+**Alasan menang**: Ide 4 memiliki nilai total tertinggi (27) dengan kombinasi emosional yang kuat, hook yang dramatis, dan reveal yang sangat memuaskan karena CEO menyelamatkan komplek dari anak buahnya sendiri.
 """
         elif "video-scriptwriter" in system_instruction or "scriptwriter_agent" in agent_name:
             mock_text = """style:
-  visual_style: "Cinematic semi-realistic illustration, warm romantic lighting, modern Jakarta urban setting, vertical 9:16, soft K-drama color grading"
+  visual_style: "Cinematic semi-realistic illustration, warm romantic lighting, Indonesian suburban housing complex setting, vertical 9:16, soft K-drama color grading, warm evening tones"
 
-judul: "Montir Bengkel Ganteng Sang Miliarder"
+judul: "Gerobak Cuanki Sang Konglomerat"
 
 synopsis: |
-  Seorang CEO menyamar sebagai montir magang di bengkel untuk mencari cinta sejati. Dia bertemu dengan seorang wanita tulus yang membantunya, hingga akhirnya dia menyelamatkannya dari gusuran developer yang ternyata anak buahnya sendiri.
+  Seorang CEO menyamar sebagai tukang cuanki di komplek pinggiran Jakarta untuk mencari cinta sejati. Dia bertemu dengan seorang wanita tulus yang selalu membeli cuankinya. Saat komplek terancam digusur developer, identitasnya terbongkar karena developer itu ternyata anak buahnya sendiri.
 
 characters:
   ceo:
-    physical_description: "Indonesian man, late 20s, sharp jawline, short undercut hair, slim build"
-    wardrobe_disguise: "Montir uniform, oil stains, wrench in hand"
-    wardrobe_reveal: "Luxury tailored dark blue suit, white shirt, shiny leather shoes"
+    physical_description: "Indonesian man, late 20s, sharp jawline, short undercut hair, slim build, warm expression"
+    wardrobe_disguise: "Simple white t-shirt, worn apron, pushing a cuanki cart, friendly smile"
+    wardrobe_reveal: "Luxury tailored dark navy suit, gold cufflinks, polished leather shoes"
   love_interest:
-    physical_description: "Indonesian woman, mid 20s, shoulder-length wavy dark hair, warm smile"
+    physical_description: "Indonesian woman, mid 20s, long straight black hair, bright eyes, warm genuine smile"
 
 scenes:
   - label: "hook"
     target_duration_seconds: 3
     characters_in_scene: ["ceo", "love_interest"]
-    image_prompt: "ceo in wardrobe_disguise standing protectively in front of love_interest at a small car repair shop, facing a developer in a suit, emotional tension, urban Jakarta background"
-    voice_over_text: "Jangan sentuh bengkel ini atau kamu saya pecat!"
+    image_prompt: "ceo in wardrobe_disguise standing protectively in front of love_interest and a cuanki cart, facing an arrogant developer in a suit, emotional tension, Indonesian suburban housing complex background, evening light"
+    voice_over_text: "Jangan sentuh komplek ini atau kamu saya pecat!"
 
   - label: "setup"
     target_duration_seconds: 7
     characters_in_scene: ["ceo"]
-    image_prompt: "ceo in wardrobe_disguise working under a car with a wrench, sweat on forehead, determined look, realistic illustration"
-    voice_over_text: "Aku meninggalkan tahta CEO demi mencari ketulusan di bengkel kumuh ini."
+    image_prompt: "ceo in wardrobe_disguise pushing a colorful cuanki cart through a suburban Indonesian housing complex, warm evening light, determined but content expression, realistic illustration"
+    voice_over_text: "Aku meninggalkan tahta CEO demi merasakan hidup sederhana dan mencari cinta sejati di komplek ini."
 
   - label: "meet-cute"
     target_duration_seconds: 8
     characters_in_scene: ["ceo", "love_interest"]
-    image_prompt: "love_interest handing a bottle of cold water to ceo in wardrobe_disguise, both smiling warmly, romantic spark, inside the garage"
-    voice_over_text: "Saat semua orang meremehkanku, hanya dia yang datang membawa senyum dan ketulusan."
+    image_prompt: "love_interest sitting at a small plastic table eating cuanki, ceo in wardrobe_disguise serving her with a warm smile, romantic spark between them, cozy evening at the cuanki cart in a housing complex"
+    voice_over_text: "Saat semua orang hanya lewat, dia selalu datang dan tersenyum tulus. Cuanki hangat, hati pun ikut hangat."
 
   - label: "obstacle"
     target_duration_seconds: 9
     characters_in_scene: ["ceo", "love_interest"]
-    image_prompt: "arrogant developer pointing fingers at love_interest who is crying, ceo in wardrobe_disguise stepping forward with clenched fists"
-    voice_over_text: "Tiba-tiba, developer arogan datang ingin meratakan bengkel ini dan mengancamnya."
+    image_prompt: "arrogant developer in expensive suit pointing aggressively at houses in the complex, love_interest crying while holding a demolition notice, ceo in wardrobe_disguise clenching fists protectively"
+    voice_over_text: "Tiba-tiba, developer arogan datang ingin meratakan komplek ini. Air matanya membuatku tidak bisa diam."
 
   - label: "reveal"
     target_duration_seconds: 10
     characters_in_scene: ["ceo", "love_interest"]
-    image_prompt: "ceo in wardrobe_reveal standing tall, developer bowing deeply in fear, love_interest looking shocked and surprised, modern office lobby"
-    voice_over_text: "Mereka tidak tahu, bos dari developer itu adalah aku. Identitasku terbongkar saat dia bersujud meminta maaf."
+    image_prompt: "ceo in wardrobe_reveal standing tall and authoritative, developer bowing deeply in fear and respect, love_interest looking shocked with hand over mouth, modern office lobby with city skyline"
+    voice_over_text: "Mereka tidak tahu, bos dari developer itu adalah aku. Saat dia bersujud meminta maaf, identitasku terbongkar."
 
   - label: "happy-ending"
     target_duration_seconds: 3
     characters_in_scene: ["ceo", "love_interest"]
-    image_prompt: "ceo in wardrobe_reveal holding hands with love_interest, smiling at each other, warm golden hour light, Jakarta skyline"
-    voice_over_text: "Kini, kamu tidak perlu takut lagi. Mari kita bangun masa depan bersama."
+    image_prompt: "ceo in wardrobe_reveal holding hands with love_interest beside the cuanki cart, both smiling at each other, warm golden hour light, Indonesian housing complex decorated with festive lights"
+    voice_over_text: "Kini, komplek ini aman. Dan aku menemukan cinta sejati di balik gerobak cuanki."
 
 pacing_guidelines:
   total_length_seconds: 40
@@ -169,22 +169,22 @@ pacing_guidelines:
         elif "voice-over" in system_instruction or "voice_over_agent" in agent_name:
             mock_text = """| Scene Label | Voice-Over Text | Output Audio Path | Bytes | Status |
 |-------------|-----------------|-------------------|-------|--------|
-| hook        | Jangan sentuh bengkel ini atau kamu saya pecat! | out/04_voiceover/01_hook.wav | 48000 | Success|
-| setup       | Aku meninggalkan tahta CEO demi mencari ketulusan di bengkel kumuh ini. | out/04_voiceover/02_setup.wav | 48000 | Success|
-| meet-cute   | Saat semua orang meremehkanku, hanya dia yang datang membawa senyum dan ketulusan. | out/04_voiceover/03_meet-cute.wav | 48000 | Success|
-| obstacle    | Tiba-tiba, developer arogan datang ingin meratakan bengkel ini dan mengancamnya. | out/04_voiceover/04_obstacle.wav | 48000 | Success|
-| reveal      | Mereka tidak tahu, bos dari developer itu adalah aku. Identitasku terbongkar saat dia bersujud meminta maaf. | out/04_voiceover/05_reveal.wav | 48000 | Success|
-| happy-ending| Kini, kamu tidak perlu takut lagi. Mari kita bangun masa depan bersama. | out/04_voiceover/06_happy-ending.wav | 48000 | Success|
+| hook        | Jangan sentuh komplek ini atau kamu saya pecat! | out/04_voiceover/01_hook.wav | 48000 | Success|
+| setup       | Aku meninggalkan tahta CEO demi merasakan hidup sederhana dan mencari cinta sejati di komplek ini. | out/04_voiceover/02_setup.wav | 48000 | Success|
+| meet-cute   | Saat semua orang hanya lewat, dia selalu datang dan tersenyum tulus. Cuanki hangat, hati pun ikut hangat. | out/04_voiceover/03_meet-cute.wav | 48000 | Success|
+| obstacle    | Tiba-tiba, developer arogan datang ingin meratakan komplek ini. Air matanya membuatku tidak bisa diam. | out/04_voiceover/04_obstacle.wav | 48000 | Success|
+| reveal      | Mereka tidak tahu, bos dari developer itu adalah aku. Saat dia bersujud meminta maaf, identitasku terbongkar. | out/04_voiceover/05_reveal.wav | 48000 | Success|
+| happy-ending| Kini, komplek ini aman. Dan aku menemukan cinta sejati di balik gerobak cuanki. | out/04_voiceover/06_happy-ending.wav | 48000 | Success|
 """
         elif "image-gen" in system_instruction or "image_gen_agent" in agent_name:
             mock_text = """| Scene Number | Scene Label | Image File Path | Image Prompt | Dimensions | Status |
 |---|---|---|---|---|---|
-| 01 | hook | out/05_images/01_hook.png | ceo in wardrobe_disguise standing protectively in front of love_interest at a small car repair shop, facing a developer in a suit, emotional tension, urban Jakarta background | 1080x1920 | Success |
-| 02 | setup | out/05_images/02_setup.png | ceo in wardrobe_disguise working under a car with a wrench, sweat on forehead, determined look, realistic illustration | 1080x1920 | Success |
-| 03 | meet-cute | out/05_images/03_meet-cute.png | love_interest handing a bottle of cold water to ceo in wardrobe_disguise, both smiling warmly, romantic spark, inside the garage | 1080x1920 | Success |
-| 04 | obstacle | out/05_images/04_obstacle.png | arrogant developer pointing fingers at love_interest who is crying, ceo in wardrobe_disguise stepping forward with clenched fists | 1080x1920 | Success |
-| 05 | reveal | out/05_images/05_reveal.png | ceo in wardrobe_reveal standing tall, developer bowing deeply in fear, love_interest looking shocked and surprised, modern office lobby | 1080x1920 | Success |
-| 06 | happy-ending | out/05_images/06_happy-ending.png | ceo in wardrobe_reveal holding hands with love_interest, smiling at each other, warm golden hour light, Jakarta skyline | 1080x1920 | Success |
+| 01 | hook | out/05_images/01_hook.png | ceo in wardrobe_disguise standing protectively in front of love_interest and a cuanki cart, facing an arrogant developer in a suit, emotional tension, Indonesian suburban housing complex background, evening light | 1080x1920 | Success |
+| 02 | setup | out/05_images/02_setup.png | ceo in wardrobe_disguise pushing a colorful cuanki cart through a suburban Indonesian housing complex, warm evening light, determined but content expression, realistic illustration | 1080x1920 | Success |
+| 03 | meet-cute | out/05_images/03_meet-cute.png | love_interest sitting at a small plastic table eating cuanki, ceo in wardrobe_disguise serving her with a warm smile, romantic spark between them, cozy evening at the cuanki cart in a housing complex | 1080x1920 | Success |
+| 04 | obstacle | out/05_images/04_obstacle.png | arrogant developer in expensive suit pointing aggressively at houses in the complex, love_interest crying while holding a demolition notice, ceo in wardrobe_disguise clenching fists protectively | 1080x1920 | Success |
+| 05 | reveal | out/05_images/05_reveal.png | ceo in wardrobe_reveal standing tall and authoritative, developer bowing deeply in fear and respect, love_interest looking shocked with hand over mouth, modern office lobby with city skyline | 1080x1920 | Success |
+| 06 | happy-ending | out/05_images/06_happy-ending.png | ceo in wardrobe_reveal holding hands with love_interest beside the cuanki cart, both smiling at each other, warm golden hour light, Indonesian housing complex decorated with festive lights | 1080x1920 | Success |
 """
         elif "video-builder" in system_instruction or "video_builder_agent" in agent_name:
             mock_text = """| Output Path | Total Duration | FPS | Subtitles | Status |
