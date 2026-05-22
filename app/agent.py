@@ -32,6 +32,178 @@ from google.adk.tools.skill_toolset import SkillToolset
 
 load_dotenv()
 
+# Mock Gemini model for integration tests to bypass API calls and avoid 429 quota errors
+if os.getenv("INTEGRATION_TEST") == "TRUE" or os.getenv("MOCK_LLM") == "TRUE":
+    from google.adk.models import Gemini as ModelsGemini
+    from google.adk.models.google_llm import Gemini as GoogleGemini
+    from google.adk.models.llm_response import LlmResponse
+    from google.genai import types
+
+    async def mock_generate_content_async(self, llm_request, stream=False):
+        system_instruction = ""
+        if llm_request.config and llm_request.config.system_instruction:
+            inst = llm_request.config.system_instruction
+            if hasattr(inst, "parts") and inst.parts:
+                system_instruction = inst.parts[0].text or ""
+            elif isinstance(inst, str):
+                system_instruction = inst
+
+        if not system_instruction and hasattr(self, "instruction"):
+            system_instruction = self.instruction or ""
+
+        agent_name = getattr(self, "name", "") or ""
+
+        if "5 variasi" in system_instruction or "ideation_agent" in agent_name:
+            mock_text = """1. **Judul**: Sopir Ojek Online yang Ternyata Pewaris Tahta
+   **Premis**: Seorang CEO menyamar menjadi sopir ojol untuk mencari cinta sejati dan bertemu wanita sederhana.
+   **Penyamaran**: Sopir Ojol
+   **Konflik / hambatan**: Ibu si wanita menolak hubungan karena menganggap si pria miskin.
+   **Cara identitas terbongkar**: Panggilan telepon dari direksi saat kencan.
+   **Hook 3 detik**: "Kamu pikir cinta bisa buat kita makan?"
+
+2. **Judul**: Montir Bengkel Ganteng Sang Miliarder
+   **Premis**: Pewaris konglomerat menyamar sebagai montir magang di bengkel kecil.
+   **Penyamaran**: Montir Magang
+   **Konflik / hambatan**: Bengkel akan digusur oleh developer arogan.
+   **Cara identitas terbongkar**: Si pria menyelamatkan wanita dari developer arogan yang ternyata anak buahnya.
+   **Hook 3 detik**: "Jangan sentuh bengkel ini atau kamu saya pecat!"
+
+3. **Judul**: Satpam Kantor yang Romantis
+   **Premis**: CEO menyamar jadi satpam lobby di perusahaannya sendiri.
+   **Penyamaran**: Satpam Lobby
+   **Konflik / hambatan**: Rekan kerja wanita meremehkannya.
+   **Cara identitas terbongkar**: Sopir pribadi mewah menjemput si pria dengan hormat di depan si wanita.
+   **Hook 3 detik**: "Satpam biasa tidak punya hak mencintaimu."
+
+4. **Judul**: Kurir Paket Pembawa Cinta
+   **Premis**: CEO menyamar sebagai kurir paket untuk mengamati operasional lapangan.
+   **Penyamaran**: Kurir Paket
+   **Konflik / hambatan**: Mantan pacar wanita kembali untuk menghina mereka.
+   **Cara identitas terbongkar**: Wawancara TV langsung menyiarkan wajah si pria sebagai CEO.
+   **Hook 3 detik**: "Paket untuk hati Anda sudah tiba."
+
+5. **Judul**: Pelayan Warung Makan Rahasia
+   **Premis**: CEO menyamar sebagai pelayan di warung makan pinggir jalan milik keluarganya sendiri.
+   **Penyamaran**: Pelayan Warung
+   **Konflik / hambatan**: Mantan tunangan kaya si CEO tiba-tiba merusak kencan mereka.
+   **Cara identitas terbongkar**: Mantan tunangan kaya merusak kencan mereka di warung makan.
+   **Hook 3 detik**: "Pergi dari sini, dia milikku!"
+"""
+        elif "video-critic" in system_instruction or "critic_agent" in agent_name:
+            mock_text = """| Ide | Judul | Kilig / Emotional Pull | Hook Strength | Reveal Payoff | Total |
+|---|---|---|---|---|---|
+| Ide 1 | Sopir Ojek Online yang Ternyata Pewaris Tahta | 8 | 9 | 8 | 25 |
+| Ide 2 | Montir Bengkel Ganteng Sang Miliarder | 9 | 8 | 9 | 26 |
+| Ide 3 | Satpam Kantor yang Romantis | 7 | 8 | 7 | 22 |
+| Ide 4 | Kurir Paket Pembawa Cinta | 8 | 7 | 8 | 23 |
+| Ide 5 | Pelayan Warung Makan Rahasia | 7 | 7 | 7 | 21 |
+
+Pemenang: Ide 2
+
+**Judul**: Montir Bengkel Ganteng Sang Miliarder
+**Premis**: Pewaris konglomerat menyamar sebagai montir magang di bengkel kecil.
+**Penyamaran**: Montir Magang
+**Konflik / hambatan**: Bengkel akan digusur oleh developer arogan.
+**Cara identitas terbongkar**: Si pria menyelamatkan wanita dari developer arogan yang ternyata anak buahnya.
+**Hook 3 detik**: "Jangan sentuh bengkel ini atau kamu saya pecat!"
+**Alasan menang**: Ide 2 memiliki nilai total tertinggi (26) dengan keseimbangan yang sangat baik antara Kilig, Hook Strength, dan Reveal Payoff yang sangat memuaskan secara dramatis.
+"""
+        elif "video-scriptwriter" in system_instruction or "scriptwriter_agent" in agent_name:
+            mock_text = """style:
+  visual_style: "Cinematic semi-realistic illustration, warm romantic lighting, modern Jakarta urban setting, vertical 9:16, soft K-drama color grading"
+
+judul: "Montir Bengkel Ganteng Sang Miliarder"
+
+synopsis: |
+  Seorang CEO menyamar sebagai montir magang di bengkel untuk mencari cinta sejati. Dia bertemu dengan seorang wanita tulus yang membantunya, hingga akhirnya dia menyelamatkannya dari gusuran developer yang ternyata anak buahnya sendiri.
+
+characters:
+  ceo:
+    physical_description: "Indonesian man, late 20s, sharp jawline, short undercut hair, slim build"
+    wardrobe_disguise: "Montir uniform, oil stains, wrench in hand"
+    wardrobe_reveal: "Luxury tailored dark blue suit, white shirt, shiny leather shoes"
+  love_interest:
+    physical_description: "Indonesian woman, mid 20s, shoulder-length wavy dark hair, warm smile"
+
+scenes:
+  - label: "hook"
+    target_duration_seconds: 3
+    characters_in_scene: ["ceo", "love_interest"]
+    image_prompt: "ceo in wardrobe_disguise standing protectively in front of love_interest at a small car repair shop, facing a developer in a suit, emotional tension, urban Jakarta background"
+    voice_over_text: "Jangan sentuh bengkel ini atau kamu saya pecat!"
+
+  - label: "setup"
+    target_duration_seconds: 7
+    characters_in_scene: ["ceo"]
+    image_prompt: "ceo in wardrobe_disguise working under a car with a wrench, sweat on forehead, determined look, realistic illustration"
+    voice_over_text: "Aku meninggalkan tahta CEO demi mencari ketulusan di bengkel kumuh ini."
+
+  - label: "meet-cute"
+    target_duration_seconds: 8
+    characters_in_scene: ["ceo", "love_interest"]
+    image_prompt: "love_interest handing a bottle of cold water to ceo in wardrobe_disguise, both smiling warmly, romantic spark, inside the garage"
+    voice_over_text: "Saat semua orang meremehkanku, hanya dia yang datang membawa senyum dan ketulusan."
+
+  - label: "obstacle"
+    target_duration_seconds: 9
+    characters_in_scene: ["ceo", "love_interest"]
+    image_prompt: "arrogant developer pointing fingers at love_interest who is crying, ceo in wardrobe_disguise stepping forward with clenched fists"
+    voice_over_text: "Tiba-tiba, developer arogan datang ingin meratakan bengkel ini dan mengancamnya."
+
+  - label: "reveal"
+    target_duration_seconds: 10
+    characters_in_scene: ["ceo", "love_interest"]
+    image_prompt: "ceo in wardrobe_reveal standing tall, developer bowing deeply in fear, love_interest looking shocked and surprised, modern office lobby"
+    voice_over_text: "Mereka tidak tahu, bos dari developer itu adalah aku. Identitasku terbongkar saat dia bersujud meminta maaf."
+
+  - label: "happy-ending"
+    target_duration_seconds: 3
+    characters_in_scene: ["ceo", "love_interest"]
+    image_prompt: "ceo in wardrobe_reveal holding hands with love_interest, smiling at each other, warm golden hour light, Jakarta skyline"
+    voice_over_text: "Kini, kamu tidak perlu takut lagi. Mari kita bangun masa depan bersama."
+
+pacing_guidelines:
+  total_length_seconds: 40
+  energy_curve: "hook -> setup -> meet-cute -> obstacle -> reveal -> happy-ending"
+"""
+        elif "voice-over" in system_instruction or "voice_over_agent" in agent_name:
+            mock_text = """| Scene Label | Voice-Over Text | Output Audio Path | Bytes | Status |
+|-------------|-----------------|-------------------|-------|--------|
+| hook        | Jangan sentuh bengkel ini atau kamu saya pecat! | out/04_voiceover/01_hook.wav | 48000 | Success|
+| setup       | Aku meninggalkan tahta CEO demi mencari ketulusan di bengkel kumuh ini. | out/04_voiceover/02_setup.wav | 48000 | Success|
+| meet-cute   | Saat semua orang meremehkanku, hanya dia yang datang membawa senyum dan ketulusan. | out/04_voiceover/03_meet-cute.wav | 48000 | Success|
+| obstacle    | Tiba-tiba, developer arogan datang ingin meratakan bengkel ini dan mengancamnya. | out/04_voiceover/04_obstacle.wav | 48000 | Success|
+| reveal      | Mereka tidak tahu, bos dari developer itu adalah aku. Identitasku terbongkar saat dia bersujud meminta maaf. | out/04_voiceover/05_reveal.wav | 48000 | Success|
+| happy-ending| Kini, kamu tidak perlu takut lagi. Mari kita bangun masa depan bersama. | out/04_voiceover/06_happy-ending.wav | 48000 | Success|
+"""
+        elif "image-gen" in system_instruction or "image_gen_agent" in agent_name:
+            mock_text = """| Scene Number | Scene Label | Image File Path | Image Prompt | Dimensions | Status |
+|---|---|---|---|---|---|
+| 01 | hook | out/05_images/01_hook.png | ceo in wardrobe_disguise standing protectively in front of love_interest at a small car repair shop, facing a developer in a suit, emotional tension, urban Jakarta background | 1080x1920 | Success |
+| 02 | setup | out/05_images/02_setup.png | ceo in wardrobe_disguise working under a car with a wrench, sweat on forehead, determined look, realistic illustration | 1080x1920 | Success |
+| 03 | meet-cute | out/05_images/03_meet-cute.png | love_interest handing a bottle of cold water to ceo in wardrobe_disguise, both smiling warmly, romantic spark, inside the garage | 1080x1920 | Success |
+| 04 | obstacle | out/05_images/04_obstacle.png | arrogant developer pointing fingers at love_interest who is crying, ceo in wardrobe_disguise stepping forward with clenched fists | 1080x1920 | Success |
+| 05 | reveal | out/05_images/05_reveal.png | ceo in wardrobe_reveal standing tall, developer bowing deeply in fear, love_interest looking shocked and surprised, modern office lobby | 1080x1920 | Success |
+| 06 | happy-ending | out/05_images/06_happy-ending.png | ceo in wardrobe_reveal holding hands with love_interest, smiling at each other, warm golden hour light, Jakarta skyline | 1080x1920 | Success |
+"""
+        elif "video-builder" in system_instruction or "video_builder_agent" in agent_name:
+            mock_text = """| Output Path | Total Duration | FPS | Subtitles | Status |
+|-------------|----------------|-----|-----------|--------|
+| out/06_video/final.mp4 | 37.29 | 30 | Enabled | Success |
+"""
+        else:
+            mock_text = "Hello! I am the Dracin pipeline coordinator agent. How can I help you today?"
+
+        yield LlmResponse(
+            content=types.Content(
+                parts=[types.Part.from_text(text=mock_text)]
+            )
+        )
+
+    ModelsGemini.generate_content_async = mock_generate_content_async
+    GoogleGemini.generate_content_async = mock_generate_content_async
+
+
 # Use Google AI Studio / Gemini Developer API if API key is provided,
 # otherwise fallback to Vertex AI.
 if os.getenv("GEMINI_API_KEY") and os.getenv("GEMINI_API_KEY") != "YOUR_GEMINI_API_KEY_HERE":

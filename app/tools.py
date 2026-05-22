@@ -20,6 +20,39 @@ from pathlib import Path
 import yaml
 from google import genai
 from google.genai import types
+
+if os.getenv("INTEGRATION_TEST") == "TRUE" or os.getenv("MOCK_LLM") == "TRUE":
+    class MockPart:
+        def __init__(self, data):
+            self.inline_data = MockInlineData(data)
+
+    class MockInlineData:
+        def __init__(self, data):
+            self.mime_type = "audio/wav"
+            self.data = data
+
+    class MockContent:
+        def __init__(self, data):
+            self.parts = [MockPart(data)]
+
+    class MockCandidate:
+        def __init__(self, data):
+            self.content = MockContent(data)
+
+    class MockResponse:
+        def __init__(self, data):
+            self.candidates = [MockCandidate(data)]
+
+    class MockModels:
+        def generate_content(self, model, contents, config=None):
+            return MockResponse(b'\x00' * 48000)
+
+    class MockClient:
+        def __init__(self, *args, **kwargs):
+            self.models = MockModels()
+
+    genai.Client = MockClient
+
 from moviepy import (
     AudioFileClip,
     CompositeVideoClip,
