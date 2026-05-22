@@ -26,6 +26,7 @@ import os
 from dotenv import load_dotenv
 
 from app.persistence import save_state_to_md
+from app.tools import load_script_voiceover, synthesize_voiceover
 from google.adk.skills import load_skill_from_dir
 from google.adk.tools.skill_toolset import SkillToolset
 
@@ -146,13 +147,37 @@ scriptwriter_agent = Agent(
     after_agent_callback=save_state_to_md("final_script", "03_script", "script.yaml"),
 )
 
+# Load Voice-over Skill
+voice_over_skill = load_skill_from_dir(Path(__file__).parent / "skills" / "voice-over")
+
+VOICE_OVER_INSTRUCTION = """Gunakan skill voice-over untuk memproses naskah drama (script.yaml) yang dihasilkan oleh tahap sebelumnya.
+
+Naskah Drama YAML:
+{final_script}
+
+Ikuti instruksi penentuan suara dan proses sintesis suara secara ketat. Panggil load_script_voiceover untuk memuat data naskah, pilih suara narrator yang konsisten sesuai tone cerita, lalu panggil synthesize_voiceover untuk memproduksi suara WAV untuk setiap scene. Format output wajib berupa tabel Voice Over Manifest sesuai spesifikasi dalam skill. Jangan menambahkan penjelasan lain.
+"""
+
+voice_over_agent = Agent(
+    name="voice_over_agent",
+    model=Gemini(
+        model="gemini-flash-latest",
+        retry_options=types.HttpRetryOptions(attempts=3),
+    ),
+    instruction=VOICE_OVER_INSTRUCTION,
+    tools=[SkillToolset(skills=[voice_over_skill]), load_script_voiceover, synthesize_voiceover],
+    output_key="voiceover_manifest",
+    after_agent_callback=save_state_to_md("voiceover_manifest", "04_voiceover", "manifest.md"),
+)
+
 root_agent = SequentialAgent(
     name="root_agent",
-    description="Dracin pipeline: ideate -> critique -> script.",
+    description="Dracin pipeline: ideate -> critique -> script -> voice-over.",
     sub_agents=[
         ideation_agent,
         critic_agent,
         scriptwriter_agent,
+        voice_over_agent,
     ],
 )
 
