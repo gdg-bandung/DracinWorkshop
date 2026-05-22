@@ -26,7 +26,7 @@ import os
 from dotenv import load_dotenv
 
 from app.persistence import save_state_to_md
-from app.tools import load_script_voiceover, synthesize_voiceover
+from app.tools import load_script_voiceover, synthesize_voiceover, generate_scene_images
 from google.adk.skills import load_skill_from_dir
 from google.adk.tools.skill_toolset import SkillToolset
 
@@ -170,14 +170,38 @@ voice_over_agent = Agent(
     after_agent_callback=save_state_to_md("voiceover_manifest", "04_voiceover", "manifest.md"),
 )
 
+# Load Image Gen Skill
+image_gen_skill = load_skill_from_dir(Path(__file__).parent / "skills" / "image-gen")
+
+IMAGE_GEN_INSTRUCTION = """Gunakan skill image-gen untuk memproses pembuatan dan validasi gambar adegan drama.
+
+Naskah Drama YAML:
+{final_script}
+
+Panggil fungsi generate_scene_images untuk memvalidasi/membuat seluruh gambar adegan drama. Format output wajib berupa tabel Image Generation Manifest sesuai spesifikasi dalam skill. Jangan menambahkan penjelasan lain.
+"""
+
+image_gen_agent = Agent(
+    name="image_gen_agent",
+    model=Gemini(
+        model="gemini-flash-latest",
+        retry_options=types.HttpRetryOptions(attempts=3),
+    ),
+    instruction=IMAGE_GEN_INSTRUCTION,
+    tools=[SkillToolset(skills=[image_gen_skill]), generate_scene_images],
+    output_key="image_manifest",
+    after_agent_callback=save_state_to_md("image_manifest", "05_images", "manifest.md"),
+)
+
 root_agent = SequentialAgent(
     name="root_agent",
-    description="Dracin pipeline: ideate -> critique -> script -> voice-over.",
+    description="Dracin pipeline: ideate -> critique -> script -> voice-over -> image-gen.",
     sub_agents=[
         ideation_agent,
         critic_agent,
         scriptwriter_agent,
         voice_over_agent,
+        image_gen_agent,
     ],
 )
 

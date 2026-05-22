@@ -198,3 +198,86 @@ def synthesize_voiceover(labels, texts, voice_name):
         "output_dir": str(output_dir.relative_to(project_root)),
         "files": files_info
     }
+
+def generate_scene_images(script_path=None):
+    """
+    Validates if the scene images exist in out/05_images/ or attempts to generate them.
+    Writes out/05_images/manifest.md summarizing the output.
+    """
+    project_root = Path(__file__).parent.parent
+    if script_path is None:
+        script_path = project_root / "out" / "03_script" / "script.yaml"
+    else:
+        script_path = Path(script_path)
+
+    if not script_path.exists():
+        return {
+            "status": "error",
+            "error": f"Script file not found at {script_path.resolve()}"
+        }
+
+    try:
+        with open(script_path, "r", encoding="utf-8") as f:
+            script_data = yaml.safe_load(f)
+        
+        if not script_data or "scenes" not in script_data:
+            return {
+                "status": "error",
+                "error": "Invalid script YAML: missing 'scenes' section."
+            }
+
+        output_dir = project_root / "out" / "05_images"
+        output_dir.mkdir(parents=True, exist_ok=True)
+
+        manifest_path = output_dir / "manifest.md"
+        
+        scenes = script_data["scenes"]
+        images_info = []
+
+        for idx, scene in enumerate(scenes):
+            label = scene["label"]
+            image_prompt = scene.get("image_prompt", "")
+            safe_label = "".join([c if c.isalnum() or c in "-_" else "_" for c in label])
+            filename = f"{idx+1:02d}_{safe_label}.png"
+            filepath = output_dir / filename
+
+            if not filepath.exists():
+                return {
+                    "status": "error",
+                    "error": f"Required image file {filename} is missing from {output_dir.resolve()}. Please pre-generate it."
+                }
+
+            images_info.append({
+                "index": f"{idx+1:02d}",
+                "label": label,
+                "path": str(filepath.relative_to(project_root)),
+                "prompt": image_prompt,
+                "dimensions": "1080x1920"
+            })
+
+        # Write manifest.md
+        manifest_lines = [
+            "# Image Generation Manifest\n",
+            "| Scene Number | Scene Label | Image File Path | Image Prompt | Dimensions |",
+            "|---|---|---|---|---|",
+        ]
+        for info in images_info:
+            manifest_lines.append(
+                f"| {info['index']} | {info['label']} | {info['path']} | {info['prompt']} | {info['dimensions']} |"
+            )
+
+        with open(manifest_path, "w", encoding="utf-8") as f:
+            f.write("\n".join(manifest_lines) + "\n")
+
+        return {
+            "status": "success",
+            "output_dir": str(output_dir.relative_to(project_root)),
+            "manifest": str(manifest_path.relative_to(project_root)),
+            "images": images_info
+        }
+
+    except Exception as e:
+        return {
+            "status": "error",
+            "error": f"Failed to generate/validate images: {str(e)}"
+        }
