@@ -14,11 +14,20 @@
 
 import os
 import time
-import yaml
 import wave
 from pathlib import Path
+
+import yaml
 from google import genai
 from google.genai import types
+from moviepy import (
+    AudioFileClip,
+    CompositeVideoClip,
+    ImageClip,
+    TextClip,
+    concatenate_videoclips,
+)
+
 
 def load_script_voiceover(script_path=None):
     """
@@ -38,7 +47,7 @@ def load_script_voiceover(script_path=None):
         }
 
     try:
-        with open(script_path, "r", encoding="utf-8") as f:
+        with open(script_path, encoding="utf-8") as f:
             data = yaml.safe_load(f)
 
         if not data or "scenes" not in data:
@@ -70,7 +79,7 @@ def load_script_voiceover(script_path=None):
     except Exception as e:
         return {
             "status": "error",
-            "error": f"Failed to load script: {str(e)}"
+            "error": f"Failed to load script: {e!s}"
         }
 
 def synthesize_voiceover(labels, texts, voice_name):
@@ -94,10 +103,10 @@ def synthesize_voiceover(labels, texts, voice_name):
     tts_min_interval = float(os.getenv("TTS_MIN_INTERVAL_SECONDS", "5"))
     files_info = []
 
-    for idx, (label, text) in enumerate(zip(labels, texts)):
+    for idx, (label, text) in enumerate(zip(labels, texts, strict=True)):
         # Apply standard dramatic dracin fast-paced narrator speed prefix
         contents = f"Bicaralah dengan cepat, ekspresif, dan dramatis seperti narator dracin: {text}"
-        
+
         # Safe filename formatting, 1-indexed scene sequence
         safe_label = "".join([c if c.isalnum() or c in "-_" else "_" for c in label])
         filename = f"{idx+1:02d}_{safe_label}.wav"
@@ -155,7 +164,7 @@ def synthesize_voiceover(labels, texts, voice_name):
             except Exception as fallback_err:
                 return {
                     "status": "error",
-                    "error": f"Failed to synthesize voiceover for label '{label}' after Gemini TTS and macOS 'say' fallback. Gemini error: {error_msg}. Fallback error: {str(fallback_err)}"
+                    "error": f"Failed to synthesize voiceover for label '{label}' after Gemini TTS and macOS 'say' fallback. Gemini error: {error_msg}. Fallback error: {fallback_err!s}"
                 }
 
         if success and response is not None:
@@ -182,7 +191,7 @@ def synthesize_voiceover(labels, texts, voice_name):
             except Exception as e:
                 return {
                     "status": "error",
-                    "error": f"Failed to write WAV file for '{label}': {str(e)}"
+                    "error": f"Failed to write WAV file for '{label}': {e!s}"
                 }
 
         files_info.append({
@@ -217,9 +226,9 @@ def generate_scene_images(script_path=None):
         }
 
     try:
-        with open(script_path, "r", encoding="utf-8") as f:
+        with open(script_path, encoding="utf-8") as f:
             script_data = yaml.safe_load(f)
-        
+
         if not script_data or "scenes" not in script_data:
             return {
                 "status": "error",
@@ -230,7 +239,7 @@ def generate_scene_images(script_path=None):
         output_dir.mkdir(parents=True, exist_ok=True)
 
         manifest_path = output_dir / "manifest.md"
-        
+
         scenes = script_data["scenes"]
         images_info = []
 
@@ -279,5 +288,210 @@ def generate_scene_images(script_path=None):
     except Exception as e:
         return {
             "status": "error",
-            "error": f"Failed to generate/validate images: {str(e)}"
+            "error": f"Failed to generate/validate images: {e!s}"
+        }
+
+def build_video(script_path=None, fps=30, subtitles=True, subtitle_font_size=32, subtitle_words_per_chunk=8):
+    """
+    Composite per-scene (image, voice-over WAV) pairs into a single MP4 with burned-in subtitles.
+    Outputs to out/06_video/final.mp4.
+    """
+    project_root = Path(__file__).parent.parent
+    if script_path is None:
+        script_path = project_root / "out" / "03_script" / "script.yaml"
+    else:
+        script_path = Path(script_path)
+
+    if not script_path.exists():
+        return {
+            "status": "error",
+            "error": f"Script file not found at {script_path.resolve()}"
+        }
+
+    try:
+        with open(script_path, encoding="utf-8") as f:
+            script_data = yaml.safe_load(f)
+
+        if not script_data or "scenes" not in script_data:
+            return {
+                "status": "error",
+                "error": "Invalid script YAML: missing 'scenes' section."
+            }
+
+        output_dir = project_root / "out" / "06_video"
+        output_dir.mkdir(parents=True, exist_ok=True)
+
+        voiceover_dir = project_root / "out" / "04_voiceover"
+        images_dir = project_root / "out" / "05_images"
+        final_mp4_path = output_dir / "final.mp4"
+        manifest_path = output_dir / "manifest.md"
+
+        font = os.getenv("SUBTITLE_FONT", "Arial")
+
+        scenes = script_data["scenes"]
+        clips = []
+        scene_details = []
+
+        for idx, scene in enumerate(scenes):
+            label = scene["label"]
+            voice_over_text = scene.get("voice_over_text", "")
+            safe_label = "".join([c if c.isalnum() or c in "-_" else "_" for c in label])
+
+            # Find matching WAV and PNG files
+            wav_filename = f"{idx+1:02d}_{safe_label}.wav"
+            wav_path = voiceover_dir / wav_filename
+            png_filename = f"{idx+1:02d}_{safe_label}.png"
+            png_path = images_dir / png_filename
+
+            if not wav_path.exists():
+                return {
+                    "status": "error",
+                    "error": f"Voice-over audio file not found: {wav_path.resolve()}"
+                }
+            if not png_path.exists():
+                return {
+                    "status": "error",
+                    "error": f"Scene image file not found: {png_path.resolve()}"
+                }
+
+            # Load audio file to determine duration
+            audio_clip = AudioFileClip(str(wav_path))
+            duration = audio_clip.duration
+
+            # Create base ImageClip (resized to fit width 1080, centered on 1080x1920)
+            img_clip = ImageClip(str(png_path)).resized(width=1080).with_position(("center", "center")).with_duration(duration)
+
+            scene_elements = [img_clip]
+
+            # Generate subtitles if requested
+            if subtitles and voice_over_text:
+                words = voice_over_text.split()
+                if words:
+                    # Split into sentences based on punctuation, then chunk by subtitle_words_per_chunk
+                    sentences = []
+                    current = []
+                    for w in words:
+                        current.append(w)
+                        if w.endswith(('.', '!', '?', ',')):
+                            sentences.append(" ".join(current))
+                            current = []
+                    if current:
+                        sentences.append(" ".join(current))
+
+                    chunks = []
+                    for sentence in sentences:
+                        s_words = sentence.split()
+                        if not s_words:
+                            continue
+                        for i in range(0, len(s_words), subtitle_words_per_chunk):
+                            chunks.append(" ".join(s_words[i:i+subtitle_words_per_chunk]))
+
+                    if chunks:
+                        total_chars = sum(len(c) for c in chunks)
+                        if total_chars == 0:
+                            total_chars = 1
+
+                        durations = [duration * (len(c) / total_chars) for c in chunks]
+                        # Normalize last duration so sum matches scene duration exactly
+                        durations[-1] = duration - sum(durations[:-1])
+
+                        current_time = 0.0
+                        for c_idx, chunk in enumerate(chunks):
+                            chunk_dur = durations[c_idx]
+
+                            shadow = (TextClip(
+                                text=chunk,
+                                font=font,
+                                font_size=subtitle_font_size,
+                                color="black",
+                                method="caption",
+                                size=(900, None),
+                                text_align="center"
+                            )
+                            .with_start(current_time)
+                            .with_duration(chunk_dur)
+                            .with_position((92, 1602)))
+
+                            main = (TextClip(
+                                text=chunk,
+                                font=font,
+                                font_size=subtitle_font_size,
+                                color="white",
+                                stroke_color="black",
+                                stroke_width=2,
+                                method="caption",
+                                size=(900, None),
+                                text_align="center"
+                            )
+                            .with_start(current_time)
+                            .with_duration(chunk_dur)
+                            .with_position((90, 1600)))
+
+                            scene_elements.extend([shadow, main])
+                            current_time += chunk_dur
+
+            # Combine elements for the scene
+            scene_clip = CompositeVideoClip(scene_elements, size=(1080, 1920)).with_audio(audio_clip)
+            clips.append(scene_clip)
+
+            scene_details.append({
+                "index": f"{idx+1:02d}",
+                "label": label,
+                "duration": f"{duration:.2f}s",
+                "image": str(png_path.relative_to(project_root)),
+                "audio": str(wav_path.relative_to(project_root)),
+                "text": voice_over_text
+            })
+
+        # Concatenate all scenes
+        final_clip = concatenate_videoclips(clips, method="compose")
+        total_duration = final_clip.duration
+
+        # Write final MP4
+        final_clip.write_videofile(
+            str(final_mp4_path),
+            fps=fps,
+            codec="libx264",
+            audio_codec="aac",
+            temp_audiofile=str(output_dir / "temp-audio.m4a"),
+            remove_temp=True
+        )
+
+        # Close all clips
+        final_clip.close()
+        for c in clips:
+            c.close()
+
+        # Write manifest.md
+        manifest_lines = [
+            "# Render Manifest\n",
+            f"- **Output Path:** {final_mp4_path.relative_to(project_root)}",
+            f"- **Total Duration:** {total_duration:.2f}s",
+            f"- **FPS:** {fps}",
+            f"- **Subtitles:** {'Enabled' if subtitles else 'Disabled'}\n",
+            "| Scene Number | Scene Label | Duration | Image Path | Audio Path | Subtitle Text |",
+            "|---|---|---|---|---|---|",
+        ]
+        for detail in scene_details:
+            manifest_lines.append(
+                f"| {detail['index']} | {detail['label']} | {detail['duration']} | {detail['image']} | {detail['audio']} | {detail['text']} |"
+            )
+
+        with open(manifest_path, "w", encoding="utf-8") as f:
+            f.write("\n".join(manifest_lines) + "\n")
+
+        return {
+            "status": "success",
+            "output_path": str(final_mp4_path.relative_to(project_root)),
+            "manifest_path": str(manifest_path.relative_to(project_root)),
+            "duration_seconds": total_duration,
+            "fps": fps,
+            "subtitles_enabled": subtitles,
+            "scenes": scene_details
+        }
+
+    except Exception as e:
+        return {
+            "status": "error",
+            "error": f"Failed to build video: {e!s}"
         }
