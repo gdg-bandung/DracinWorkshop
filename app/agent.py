@@ -24,6 +24,8 @@ from google.genai import types
 import os
 from dotenv import load_dotenv
 
+from app.persistence import save_state_to_md
+
 load_dotenv()
 
 # Use Google AI Studio / Gemini Developer API if API key is provided,
@@ -42,48 +44,57 @@ else:
         pass
 
 
-def get_weather(query: str) -> str:
-    """Simulates a web search. Use it get information on weather.
+IDEATION_INSTRUCTION = """Anda adalah asisten AI kreatif yang bertugas memproduksi 5 variasi ide cerita untuk mikro-drama vertikal (gaya dracin - durasi 45 detik, bertempo cepat, emosional, dan memuaskan) dengan tema "CEO Menyamar".
 
-    Args:
-        query: A string containing the location to get weather information for.
+Struktur Utama Cerita (Wajib):
+1. Tokoh utama pria (CEO atau pewaris konglomerat Indonesia) meninggalkan posisinya untuk menyamar menjadi pekerja biasa (misal: sopir, pembantu dapur, satpam, anak magang, montir, dll) demi mencari cinta sejati yang menerima dirinya apa adanya, bukan karena hartanya.
+2. Dia bertemu dengan tokoh wanita, saling jatuh cinta.
+3. Identitas aslinya terbongkar dengan cara tertentu.
+4. Mereka berakhir bersama (bahagia - tunangan atau pernikahan). Tidak boleh ada akhir tragis, menggantung, atau ambigu.
+5. Setiap ide harus berlatar perkotaan modern di Indonesia (urban Jakarta/sekitarnya) dan menggunakan Bahasa Indonesia yang natural.
 
-    Returns:
-        A string with the simulated weather information for the queried location.
-    """
-    if "sf" in query.lower() or "san francisco" in query.lower():
-        return "It's 60 degrees and foggy."
-    return "It's 90 degrees and sunny."
+Sumbu Variasi (Setiap ide dari 5 ide wajib memvariasikan 5 sumbu ini secara unik dan berbeda satu sama lain):
+(a) Peran Penyamaran: Harus berbeda di setiap cerita (misal: sopir ojol, asisten mekanik bengkel, satpam lobby, pelayan warung, kurir paket, dll).
+(b) Konteks Pertemuan pertama.
+(c) Hambatan / Konflik hubungan.
+(d) Mekanisme Terbongkarnya Identitas (Reveal): Harus unik untuk setiap ide. Pilih/adaptasi 5 mekanisme berbeda dari palet di bawah ini:
+    - Panggilan telepon tidak sengaja dari jajaran direksi di tengah kencan.
+    - Mantan tunangan kaya si CEO tiba-tiba merusak kencan mereka di warung makan pinggir jalan.
+    - Kakak/adik si wanita melihat wajah si pria di sampul majalah Forbes Indonesia.
+    - Si pria muncul dengan setelan jas mewah di acara pembukaan restoran milik ayah si wanita sebagai pemilik/investor utama.
+    - Si pria menyelamatkan si wanita dari pemilik gedung/kontrakan perusahaan yang arogan (yang ternyata adalah anak buah si pria sendiri).
+    - Sopir pribadi mewah menjemput si pria dengan memanggil namanya secara hormat di depan si wanita.
+    - Wawancara TV langsung menyiarkan wajah si pria sebagai CEO saat mereka sedang menonton bersama.
+    - Si wanita diterima bekerja di perusahaan si pria dan tidak sengaja bertemu dengannya di ruang direksi utama.
+(e) Tone/Nuansa: Harus berbeda di setiap cerita (misal: sweet/romantis manis, komedi, melodramatis penuh air mata, slow-burn penuh ketegangan halus, Cinderella-flip/pembalasan dendam sosial).
 
+Format Output:
+Keluarkan tepat 5 ide sebagai daftar bernomor Markdown (1 sampai 5). Setiap nomor ide wajib menggunakan sub-heading tebal (bold) persis seperti urutan di bawah ini:
 
-def get_current_time(query: str) -> str:
-    """Simulates getting the current time for a city.
+1. **Judul**: [Judul menarik dalam Bahasa Indonesia]
+   **Premis**: [1-2 kalimat premis cerita dalam Bahasa Indonesia]
+   **Penyamaran**: [Peran penyamaran pria]
+   **Konflik / hambatan**: [Hambatan/konflik hubungan mereka]
+   **Cara identitas terbongkar**: [Mekanisme terbongkarnya identitas - HARUS BERBEDA tiap nomor]
+   **Hook 3 detik**: [Kalimat pembuka yang sangat memikat dalam Bahasa Indonesia]
 
-    Args:
-        city: The name of the city to get the current time for.
+Constraint Penting:
+1. Pastikan setiap variasi selesai dalam 1-2 ketukan emosi (beats) yang padat agar cocok untuk video 45 detik. Hindari sub-plot yang berbelit-belit.
+2. Hasilkan output secara langsung tanpa teks pengantar atau penutup di luar daftar Markdown.
+"""
 
-    Returns:
-        A string with the current time information.
-    """
-    if "sf" in query.lower() or "san francisco" in query.lower():
-        tz_identifier = "America/Los_Angeles"
-    else:
-        return f"Sorry, I don't have timezone information for query: {query}."
-
-    tz = ZoneInfo(tz_identifier)
-    now = datetime.datetime.now(tz)
-    return f"The current time for query {query} is {now.strftime('%Y-%m-%d %H:%M:%S %Z%z')}"
-
-
-root_agent = Agent(
-    name="root_agent",
+ideation_agent = Agent(
+    name="ideation_agent",
     model=Gemini(
         model="gemini-flash-latest",
         retry_options=types.HttpRetryOptions(attempts=3),
     ),
-    instruction="You are a helpful AI assistant designed to provide accurate and useful information.",
-    tools=[get_weather, get_current_time],
+    instruction=IDEATION_INSTRUCTION,
+    output_key="ideas",
+    after_agent_callback=save_state_to_md("ideas", "01_ideation", "ideas.md"),
 )
+
+root_agent = ideation_agent
 
 app = App(
     root_agent=root_agent,

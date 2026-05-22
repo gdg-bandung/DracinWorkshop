@@ -198,6 +198,7 @@ my_env.tfvars
 .env
 .requirements.txt
 .google-agents-cli/
+/out/
 
 # A2A Inspector
 tools/a2a-inspector/
