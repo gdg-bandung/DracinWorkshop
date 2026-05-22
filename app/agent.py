@@ -26,7 +26,7 @@ import os
 from dotenv import load_dotenv
 
 from app.persistence import save_state_to_md
-from app.tools import load_script_voiceover, synthesize_voiceover, generate_scene_images
+from app.tools import load_script_voiceover, synthesize_voiceover, generate_scene_images, build_video
 from google.adk.skills import load_skill_from_dir
 from google.adk.tools.skill_toolset import SkillToolset
 
@@ -193,15 +193,39 @@ image_gen_agent = Agent(
     after_agent_callback=save_state_to_md("image_manifest", "05_images", "manifest.md"),
 )
 
+# Load Video Builder Skill
+video_builder_skill = load_skill_from_dir(Path(__file__).parent / "skills" / "video-builder")
+
+VIDEO_BUILDER_INSTRUCTION = """Gunakan skill video-builder untuk memproses penggabungan aset audio dan gambar menjadi video final MP4 dengan subtitle.
+
+Naskah Drama YAML:
+{final_script}
+
+Panggil fungsi build_video untuk merender video final. Format output wajib berupa tabel Render Manifest sesuai spesifikasi dalam skill. Jangan menambahkan penjelasan lain.
+"""
+
+video_builder_agent = Agent(
+    name="video_builder_agent",
+    model=Gemini(
+        model="gemini-flash-latest",
+        retry_options=types.HttpRetryOptions(attempts=3),
+    ),
+    instruction=VIDEO_BUILDER_INSTRUCTION,
+    tools=[SkillToolset(skills=[video_builder_skill]), build_video],
+    output_key="video_manifest",
+    after_agent_callback=save_state_to_md("video_manifest", "06_video", "manifest.md"),
+)
+
 root_agent = SequentialAgent(
     name="root_agent",
-    description="Dracin pipeline: ideate -> critique -> script -> voice-over -> image-gen.",
+    description="Dracin pipeline: ideate -> critique -> script -> voice-over -> image-gen -> video-builder.",
     sub_agents=[
         ideation_agent,
         critic_agent,
         scriptwriter_agent,
         voice_over_agent,
         image_gen_agent,
+        video_builder_agent,
     ],
 )
 
