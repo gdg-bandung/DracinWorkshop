@@ -123,12 +123,36 @@ critic_agent = Agent(
     after_agent_callback=save_state_to_md("selected_idea", "02_critique", "critique.md"),
 )
 
+# Load Scriptwriter Skill
+scriptwriter_skill = load_skill_from_dir(Path(__file__).parent / "skills" / "video-scriptwriter")
+
+SCRIPTWRITER_INSTRUCTION = """Gunakan skill video-scriptwriter untuk mengubah ide cerita dracin terpilih di bawah ini menjadi naskah terstruktur dalam format YAML.
+
+Ide Cerita Terpilih:
+{selected_idea}
+
+Ikuti aturan penulisan dan skema YAML secara ketat. Pastikan total durasi naskah tidak melebihi 42 detik. Hasilkan HANYA output dokumen YAML yang valid tanpa penjelasan, pembuka, penutup, atau tanda blok kode markdown.
+"""
+
+scriptwriter_agent = Agent(
+    name="scriptwriter_agent",
+    model=Gemini(
+        model="gemini-flash-latest",
+        retry_options=types.HttpRetryOptions(attempts=3),
+    ),
+    instruction=SCRIPTWRITER_INSTRUCTION,
+    tools=[SkillToolset(skills=[scriptwriter_skill])],
+    output_key="final_script",
+    after_agent_callback=save_state_to_md("final_script", "03_script", "script.yaml"),
+)
+
 root_agent = SequentialAgent(
     name="root_agent",
-    description="Dracin pipeline: ideate -> critique.",
+    description="Dracin pipeline: ideate -> critique -> script.",
     sub_agents=[
         ideation_agent,
         critic_agent,
+        scriptwriter_agent,
     ],
 )
 
