@@ -15,8 +15,9 @@
 
 import datetime
 from zoneinfo import ZoneInfo
+from pathlib import Path
 
-from google.adk.agents import Agent
+from google.adk.agents import Agent, SequentialAgent
 from google.adk.apps import App
 from google.adk.models import Gemini
 from google.genai import types
@@ -25,6 +26,8 @@ import os
 from dotenv import load_dotenv
 
 from app.persistence import save_state_to_md
+from google.adk.skills import load_skill_from_dir
+from google.adk.tools.skill_toolset import SkillToolset
 
 load_dotenv()
 
@@ -94,7 +97,40 @@ ideation_agent = Agent(
     after_agent_callback=save_state_to_md("ideas", "01_ideation", "ideas.md"),
 )
 
-root_agent = ideation_agent
+# Load Critic Skill
+critic_skill = load_skill_from_dir(Path(__file__).parent / "skills" / "video-critic")
+
+CRITIC_INSTRUCTION = """Gunakan skill video-critic untuk menilai 5 ide dracin "CEO Menyamar" di bawah ini berdasarkan rubrik penilaian 3 dimensi:
+1. Kilig / Emotional Pull
+2. Hook Strength
+3. Reveal Payoff
+
+Kandidat Ide:
+{ideas}
+
+Pilih satu pemenang terbaik. Format output Anda wajib berisi tabel penilaian dan pemenang dengan format yang ditentukan dalam skill. Jangan menambahkan teks pengantar atau penutup di luar itu.
+"""
+
+critic_agent = Agent(
+    name="critic_agent",
+    model=Gemini(
+        model="gemini-flash-latest",
+        retry_options=types.HttpRetryOptions(attempts=3),
+    ),
+    instruction=CRITIC_INSTRUCTION,
+    tools=[SkillToolset(skills=[critic_skill])],
+    output_key="selected_idea",
+    after_agent_callback=save_state_to_md("selected_idea", "02_critique", "critique.md"),
+)
+
+root_agent = SequentialAgent(
+    name="root_agent",
+    description="Dracin pipeline: ideate -> critique.",
+    sub_agents=[
+        ideation_agent,
+        critic_agent,
+    ],
+)
 
 app = App(
     root_agent=root_agent,
